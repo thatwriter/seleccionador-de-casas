@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>🇲🇽 Colegio Mexicano de Magia y Hechicería de Chapultepec 🇲🇽</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #6a11cb 0%, #ff4081 50%, #ffb300 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #222;
+  }
+  .card {
+    background: #fff;
+    border-radius: 25px;
+    padding: 35px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    text-align: center;
+    animation: pop 0.5s ease;
+  }
+  @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  h1 {
+    font-size: 1.8em;
+    background: linear-gradient(90deg, #00a86b, #222, #ce1126);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 10px;
+  }
+  h2 { color: #6a11cb; margin: 15px 0; }
+  p { margin: 10px 0; line-height: 1.5; }
+
+  .escudo {
+    background: #ffffff;
+    border: 3px solid #6b11cb00;
+    border-radius: 20px;
+    width: 180px;
+    height: 180px;
+    margin: 15px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(106,17,203,0.25);
+    overflow: hidden;
+  }
+  .escudo img {
+    max-width: 92%;
+    max-height: 92%;
+    object-fit: contain;
+    background: #ffffff;
+  }
+  .escudo .fallback {
+    font-size: 4em;
+    display: none;
+  }
+  .escudo-grande { width: 200px; height: 200px; animation: bounce 1s infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+
+  .question { font-size: 1.2em; font-weight: bold; margin: 20px 0; color: #333; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+  button {
+    padding: 14px 20px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(90deg, #ff4081, #ffb300);
+    color: white;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-align: left;
+  }
+  button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+  .start-btn { font-size: 1.2em; padding: 18px 40px; margin-top: 20px; text-align: center; }
+  .header-escudo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .header-escudo .escudo { width: 130px; height: 130px; }
+  .progress { height: 10px; background: #eee; border-radius: 10px; overflow: hidden; margin: 15px 0; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #00a86b, #ff4081); transition: width 0.4s; }
+  .house-name { font-size: 2em; font-weight: bold; margin: 10px 0; }
+  .xolindor { color: #8B4513; }
+  .ajolotherin { color: #D81B60; }
+  .tlacuapuff { color: #EF6C00; }
+  .aguiclaw { color: #283593; }
+  .final-msg {
+    background: #fff8dc;
+    border-left: 5px solid #ffb300;
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 10px;
+    text-align: left;
+  }
+  .hidden { display: none; }
+  footer { margin-top: 20px; font-size: 0.85em; color: #666; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- PANTALLA INICIO -->
+  <div id="inicio">
+    <div class="header-escudo">
+      <div class="escudo">
+        <img src="imagenes/escudo.jpg" alt="Escudo del Colegio de Chapultepec"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="fallback">🏰</span>
+      </div>
+      <h1>Colegio Mexicano de Magia y Hechicería de Chapultepec</h1>
+    </div>
+    <p style="font-size:1.1em;">¡Qué onda, futuro mago(a)! 🧙‍♂️✨</p>
+    <p>El gran <b>Benito Severus Snape</b> te convoca para descubrir a qué <b>Casa Mexicana</b> perteneces. ¿Listo(a) para saber si tu espíritu es más xolo, ajolote, tlacuache o águila?</p>
+    <p style="font-style:italic; color:#6a11cb;">"La magia está en la sangre... y en los tacos de canasta." 🌮</p>
+    <button class="start-btn" onclick="startQuiz()">¡Órale, empezar el test! 🚀</button>
+    <footer>Test creado con mucho chisme mágico 💜</footer>
+  </div>
+
+  <!-- PANTALLA PREGUNTAS -->
+  <div id="quiz" class="hidden">
+    <div class="escudo" style="width:80px;height:80px;border-width:2px;">
+      <img src="imagenes/escudo.jpg" alt="Escudo del Colegio"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="fallback" style="font-size:2em;">🏰</span>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <p id="counter" style="color:#888; font-size:0.9em;"></p>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- PANTALLA RESULTADO -->
+  <div id="resultado" class="hidden">
+    <h2>¡El Sombrero Seleccionador habló! 🎩✨</h2>
+    <div class="escudo escudo-grande" id="escudoCasa">
+      <img id="imgEscudo" src="" alt="Escudo de la casa"
+           onerror="this.style.display='none'; document.getElementById('emojiEscudo').style.display='block';">
+      <span class="fallback" id="emojiEscudo"></span>
+    </div>
+    <div class="house-name" id="houseName"></div>
+    <p id="houseDesc" style="font-size:1.05em;"></p>
+    <div class="final-msg">
+      <b>📜 ¡Atención, cachorro(a) de mago(a)!</b><br><br>
+      Acude a la <b>Dirección de Asuntos Mágicos Tricolor</b> para recoger tu <b>escudo oficial</b>.<br><br>
+      <i>No olvides que la magia existe.</i>
+    </div>
+    <button class="start-btn" onclick="location.reload()">🔁 Hacer el test otra vez</button>
+  </div>
+
+</div>
+
+<script>
+const preguntas = [
+  {
+    q: "📚 Es domingo y tienes tarea pendiente. ¿Qué haces?",
+    opts: [
+      { t: "Me pongo a estudiar con mi xolo al lado, bien enfocado(a).", h: "xolindor" },
+      { t: "Armo un plan, hago cronograma y cumplo al 100%.", h: "ajolotherin" },
+      { t: "La hago a las prisas antes de que me regañen. ¡Aventón!", h: "tlacuapuff" },
+      { t: "Investigo a fondo y hago un ensayo de 10 cuartillas.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "🌮 En la cooperativa del colegio, ¿qué se te antoja más?",
+    opts: [
+      { t: "Unas papitas con limón y chamoy, lo clásico.", h: "xolindor" },
+      { t: "La comida más cara del menú, porque me lo merezco.", h: "ajolotherin" },
+      { t: "Lo que sobró de ayer, ¡aprovechado y barato!", h: "tlacuapuff" },
+      { t: "Un té de hierbas con la receta de la abuela.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "👻 Si fueras un fantasma del colegio, ¿qué harías?",
+    opts: [
+      { t: "Cuidar a los cachorros perdidos en los pasillos.", h: "xolindor" },
+      { t: "Organizar el desfile del Día de Muertos.", h: "ajolotherin" },
+      { t: "Espantar a los profes escondiendo sus cosas.", h: "tlacuapuff" },
+      { t: "Recitar poesía en la biblioteca a medianoche.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "🎉 En la fiesta del colegio, tú eres...",
+    opts: [
+      { t: "El(la) que se asegura de que todos la pasen bien.", h: "xolindor" },
+      { t: "El(la) que organiza todo y cobra la cooperacha.", h: "ajolotherin" },
+      { t: "El(la) que se cuela sin invitación y baila como loco(a).", h: "tlacuapuff" },
+      { t: "El(la) que platica de astronomía en el rincón.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "🐾 Tu animal espiritual es...",
+    opts: [
+      { t: "Un xoloescuincle leal y protector.", h: "xolindor" },
+      { t: "Un ajolote que renace y se adapta.", h: "ajolotherin" },
+      { t: "Un tlacuache que se hace el muertito si hay peligro.", h: "tlacuapuff" },
+      { t: "Un águila real que todo lo ve desde las alturas.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "🧙 Tu profesor favorito de magia sería...",
+    opts: [
+      { t: "El Mago Chen Kai, con sus trucos del Club del Quintito.", h: "xolindor" },
+      { t: "Don Porfirio, puro orden y progreso.", h: "ajolotherin" },
+      { t: "Juan Escutia, el profe que se avienta por la ventana.", h: "tlacuapuff" },
+      { t: "María Sabina, con sus sabios honguitos.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "💬 Tu lema de vida es...",
+    opts: [
+      { t: "Que el Xolo guíe tu camino.", h: "xolindor" },
+      { t: "Orden y progreso, wey.", h: "ajolotherin" },
+      { t: "La magia es de los aventados.", h: "tlacuapuff" },
+      { t: "No estudio magia por saber más, sino por ignorar menos.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "🌧️ Llueve fuerte y se inunda el salón. Tú...",
+    opts: [
+      { t: "Ayudas a tus compañeros a salir sanos y salvos.", h: "xolindor" },
+      { t: "Diriges la evacuación con autoridad.", h: "ajolotherin" },
+      { t: "Te subes al mueble más alto y te ríes del caos.", h: "tlacuapuff" },
+      { t: "Anotas en tu libreta cómo se comporta el agua.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "🎁 Te regalan una varita mágica. ¿De qué está hecha?",
+    opts: [
+      { t: "Madera de copal y pelo de xolo.", h: "xolindor" },
+      { t: "Oro macizo con incrustaciones de jade.", h: "ajolotherin" },
+      { t: "Un palito de tamal encantado. ¡Funciona igual!", h: "tlacuapuff" },
+      { t: "Pluma de águila y tinta de Sor Juana.", h: "aguiclaw" }
+    ]
+  },
+  {
+    q: "🏆 ¿Qué valoras más en ti?",
+    opts: [
+      { t: "Mi lealtad y buen corazón.", h: "xolindor" },
+      { t: "Mi ambición y disciplina.", h: "ajolotherin" },
+      { t: "Mi creatividad y atrevimiento.", h: "tlacuapuff" },
+      { t: "Mi inteligencia y curiosidad.", h: "aguiclaw" }
+    ]
+  }
+];
+
+let actual = 0;
+let puntos = { xolindor:0, ajolotherin:0, tlacuapuff:0, aguiclaw:0 };
+
+function startQuiz() {
+  document.getElementById('inicio').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  mostrarPregunta();
+}
+
+function mostrarPregunta() {
+  const p = preguntas[actual];
+  document.getElementById('question').textContent = p.q;
+  document.getElementById('counter').textContent = `Pregunta ${actual+1} de ${preguntas.length}`;
+  document.getElementById('progressBar').style.width = ((actual)/preguntas.length*100) + '%';
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML = '';
+  p.opts.forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = o.t;
+    b.onclick = () => responder(o.h);
+    optsDiv.appendChild(b);
+  });
+}
+
+function responder(casa) {
+  puntos[casa]++;
+  actual++;
+  if (actual < preguntas.length) {
+    mostrarPregunta();
+  } else {
+    mostrarResultado();
+  }
+}
+
+function mostrarResultado() {
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('resultado').classList.remove('hidden');
+  const ganadora = Object.keys(puntos).reduce((a,b) => puntos[a] > puntos[b] ? a : b);
+  const casas = {
+    xolindor: {
+      img: "imagenes/xolindor.jpg", emoji: "🐕",
+      nombre: "¡XOLINDOR!", color: "xolindor",
+      desc: "Eres leal, noble y con corazón de guerrero(a). Como el xoloescuincle, acompañas a los tuyos hasta el Mictlán y de regreso. Tu guía es el Mago Chen Kai y tu fantasma protector, Maximiliano (que en paz descanse... o no). ✨"
+    },
+    ajolotherin: {
+      img: "imagenes/Ajolotherin.jpg", emoji: "🦎",
+      nombre: "¡AJOLOTHERIN!", color: "ajolotherin",
+      desc: "Ambicioso(a), regenerativo(a) y con visión de futuro. Como el ajolote, renaces de cada caída. Tu jefe es Don Porfirio Díaz (orden y progreso, wey) y tu fantasma el Brujo Mayor. 💪"
+    },
+    tlacuapuff: {
+      img: "imagenes/Tlacuapuff.jpg", emoji: "🦝",
+      nombre: "¡TLACUAPUFF!", color: "tlacuapuff",
+      desc: "Aventado(a), ingenioso(a) y con el corazón bien puesto. Como el tlacuache, te adaptas a todo y siempre caes de pie. Tu jefe es Juan Escutia (envuelto en la bandera) y tu fantasma la icónica Hermelinda Linda. 🔥"
+    },
+    aguiclaw: {
+      img: "imagenes/Aguiclaw.jpg", emoji: "🦅",
+      nombre: "¡AGUICLAW!", color: "aguiclaw",
+      desc: "Sabio(a), curioso(a) y con alma de poeta. Como el águila real, todo lo ves desde arriba. Tu jefa es María Sabina y tu fantasma Sor Juana Inés de la Cruz. Aquí los listillos estudian para ignorar menos. 📖🍄"
+    }
+  };
+  const c = casas[ganadora];
+  const img = document.getElementById('imgEscudo');
+  const emoji = document.getElementById('emojiEscudo');
+  img.style.display = 'block';
+  emoji.style.display = 'none';
+  img.src = c.img;
+  emoji.textContent = c.emoji;
+  const nameEl = document.getElementById('houseName');
+  nameEl.textContent = c.nombre;
+  nameEl.className = 'house-name ' + c.color;
+  document.getElementById('houseDesc').textContent = c.desc;
+}
+</script>
+</body>
+</html>
